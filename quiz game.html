@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оюун сорил</title>
+<style>
+  body { max-width: 34rem; padding: 1rem; font-family: sans-serif; background: #eef3fb; color: #14213d; }
+  button { display: block; width: 100%; margin: 8px 0; padding: 12px; font: inherit; text-align: left; background: white; color: #14213d; border: 2px solid #b9c8e4; border-radius: 8px; cursor: pointer; }
+  .correct { border-color: #17744a; color: #17744a; font-weight: bold; }
+  .wrong { border-color: #b3263a; color: #b3263a; }
+  .restart { width: auto; margin: 24px auto; padding: 12px 32px; text-align: center; font-weight: bold; color: white; background: #2447c6; border: none; border-radius: 30px; transition: transform 0.2s; }
+  .restart:hover { transform: scale(1.05); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body onload="startQuiz()">
+  <h1>Оюуны сорил</h1>
+  <h3 id="levelTitle"></h3>
+  <p><strong id="score"></strong></p>
+  <div id="quiz"></div>
+  <p id="result"></p>
+  <button id="nextBtn" class="restart" onclick="nextLevel()" hidden></button>
+  <button class="restart" onclick="startQuiz()">↻ Дахин эхлэх</button>
+
+<script>
+// 1-р үе: Монгол улс
+const level1 = [
+  { text: "Монгол улсын нийслэл аль вэ?", options: ["Дархан", "Улаанбаатар", "Эрдэнэт"], answer: "Улаанбаатар" },
+  { text: "Их Монгол Улс хэдэн онд байгуулагдсан бэ?", options: ["1206", "1911", "1921"], answer: "1206" },
+  { text: "Монгол улс хэдэн аймагтай вэ?", options: ["18", "21", "25"], answer: "21" },
+  { text: "Монголын хамгийн өндөр оргил аль вэ?", options: ["Отгонтэнгэр", "Богд хан уул", "Хүйтний оргил"], answer: "Хүйтний оргил" },
+  { text: "Монгол улсын мөнгөн тэмдэгт юу вэ?", options: ["Юань", "Төгрөг", "Рубль"], answer: "Төгрөг" }
+];
+
+// 2-р үе: программчлал
+const level2 = [
+  { text: "Вэб хуудасны бүтцийг ямар хэлээр бичдэг вэ?", options: ["CSS", "HTML", "SQL"], answer: "HTML" },
+  { text: "Дахин утга оноож болохгүй хувьсагчийг юугаар зарлах вэ?", options: ["let", "var", "const"], answer: "const" },
+  { text: "Array-ийн эхний элементийн индекс хэд вэ?", options: ["0", "1", "-1"], answer: "0" },
+  { text: "Объектын түлхүүрүүдээр давтахад алийг ашиглах вэ?", options: ["for...of", "for...in", "if"], answer: "for...in" },
+  { text: "Товч дарахад ажиллах event аль вэ?", options: ["onload", "onclick", "onchange"], answer: "onclick" }
+];
+
+let level = 1;
+let questions = level1;
+let score = 0;
+let answered = 0;
+let firstScore = 0;
+
+// Тоглоомыг эхнээс нь эхлүүлэх
+function startQuiz() {
+  level = 1;
+  firstScore = 0;
+  showLevel();
+}
+
+// Тухайн үеийг харуулах
+function showLevel() {
+  questions = level === 1 ? level1 : level2;
+  score = 0;
+  answered = 0;
+  document.getElementById("levelTitle").textContent = level + "-р үе";
+  document.getElementById("score").textContent = "Оноо: 0";
+  document.getElementById("result").textContent = "";
+  document.getElementById("nextBtn").hidden = true;
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // for...of: асуултуудыг дараалан харуулна
+  for (const q of questions) {
+    const box = document.createElement("div");
+    const title = document.createElement("h2");
+    title.textContent = q.text;
+    box.appendChild(title);
+
+    // for: хариултын товчнууд
+    for (let i = 0; i < q.options.length; i++) {
+      const button = document.createElement("button");
+      button.textContent = q.options[i];
+      button.onclick = function () {
+        checkAnswer(button, box, q.answer);
+      };
+      box.appendChild(button);
+    }
+    quiz.appendChild(box);
+  }
+}
+
+// Хариултыг шалгах
+function checkAnswer(clicked, box, answer) {
+  const buttons = box.querySelectorAll("button");
+
+  if (clicked.textContent === answer) {
+    score++;
+  } else {
+    clicked.className = "wrong";
+    clicked.textContent += " ✗";
+  }
+
+  // forEach: товчнуудыг түгжиж, зөв хариултыг тэмдэглэнэ
+  buttons.forEach(function (button) {
+    button.disabled = true;
+    if (button.textContent === answer) {
+      button.className = "correct";
+      button.textContent += " ✓";
+    }
+  });
+
+  answered++;
+  document.getElementById("score").textContent = "Оноо: " + score;
+
+  let next = box.nextElementSibling;
+  if (answered === questions.length) {
+    showResult();
+    next = document.getElementById("result");
+  }
+  if (next === null) {
+    next = document.getElementById("result");
+  }
+  setTimeout(function () {
+    next.scrollIntoView({ behavior: "smooth" });
+  }, 700);
+}
+
+// Үеийн дүн
+function showResult() {
+  const results = { "Зөв": score, "Буруу": questions.length - score };
+  let message = level + "-р үе дууслаа! ";
+
+  // for...in: дүнг нэгтгэнэ
+  for (const key in results) {
+    message += key + ": " + results[key] + ". ";
+  }
+
+  const nextBtn = document.getElementById("nextBtn");
+  if (level === 1) {
+    nextBtn.hidden = false;
+    nextBtn.textContent = score >= 3 ? "2-р үе рүү орох →" : "1-р үеийг дахин оролдох";
+  } else {
+    message += "Нийт оноо: " + (firstScore + score) + " / " + (level1.length + level2.length);
+  }
+  document.getElementById("result").textContent = message;
+}
+
+// Дараагийн үе рүү шилжих
+function nextLevel() {
+  if (score >= 3) {
+    firstScore = score;
+    level = 2;
+  }
+  showLevel();
+}
+</script>
+</body>
+</html>
